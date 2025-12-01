@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Untuk Kamu❤</title>
+
+<!-- FONT -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --pink-1:#ffebef;
+    --pink-2:#ffd1dd;
+    --accent:#ff2f6d;
+    --soft:#fff7f9;
+    --muted:#777;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Poppins",sans-serif;
+    background: linear-gradient(135deg,var(--pink-1),var(--pink-2));
+    min-height:100vh;
+    overflow:hidden;
+    color:#222;
+  }
+
+  /* LOADING SCREEN */
+  #loading{
+    position:fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,245,249,0.9));
+    z-index:9999; flex-direction:column;
+  }
+  .loader-circle{
+    width:88px; height:88px; border-radius:50%;
+    background:conic-gradient(var(--accent), transparent 60%);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 30px rgba(255,47,109,0.18);
+    animation:spin 1.6s linear infinite;
+  }
+  .loader-circle::after{
+    content:"";
+    width:65px; height:65px; border-radius:50%;
+    background:var(--soft);
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .loading-text{margin-top:18px; font-weight:600; color:var(--accent)}
+
+  /* APP WRAPPER */
+  .app{
+    position:relative;
+    width:100%;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:30px;
+  }
+
+  /* CARD */
+  .card{
+    width:min(920px,94%);
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.75));
+    border-radius:24px;
+    padding:34px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* HAT ICON */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin-bottom:12px;
+  }
+  .brand{
+    display:flex; gap:12px; align-items:center;
+  }
+  .logo{
+    width:56px; height:56px; border-radius:12px;
+    background:linear-gradient(135deg,#ff6b95,#ff2f6d);
+    display:flex; align-items:center; justify-content:center;
+    color:white; font-weight:800; box-shadow:0 6px 20px rgba(255,47,109,0.25);
+  }
+  .brand h4{margin:0; font-size:18px; color:var(--accent)}
+  .brand p{margin:0; font-size:12px; color:var(--muted)}
+
+  /* PLAY CONTROLS */
+  .controls{display:flex; gap:10px; align-items:center;}
+  .icon-btn{
+    width:40px; height:40px; border-radius:12px; display:inline-flex;
+    align-items:center; justify-content:center; cursor:pointer;
+    background:rgba(255,47,109,0.12); color:var(--accent); border:none;
+    transition:transform .18s;
+  }
+  .icon-btn:active{transform:scale(.96)}
+
+  /* PAGES (SPA) */
+  .page{
+    display:none;
+    opacity:0;
+    transition:opacity .6s, transform .6s;
+    transform: translateY(10px);
+  }
+  .page.active{display:block; opacity:1; transform:none}
+
+  h1{font-size:28px; margin:6px 0 8px; color:var(--accent)}
+  p.lead{margin:0 0 18px; color:#444; font-size:16px}
+
+  .hero{
+    display:flex; gap:22px; align-items:center; justify-content:space-between;
+    flex-wrap:wrap;
+  }
+
+  .left{
+    flex:1 1 320px;
+    text-align:left;
+  }
+
+  .right{
+    width:260px; min-width:240px;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+
+  .avatar{
+    width:220px; height:220px; border-radius:24px;
+    background:linear-gradient(135deg,#fff,#ffeef5);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 18px 50px rgba(255,47,109,0.12);
+    border:6px solid rgba(255,255,255,0.5);
+    font-size:24px; color:var(--accent); font-weight:700;
+  }
+
+  .btn{
+    display:inline-block; text-decoration:none; color:#fff;
+    background:linear-gradient(90deg,#ff6b95,#ff2f6d);
+    padding:14px 26px; border-radius:999px; font-weight:700; cursor:pointer;
+    box-shadow:0 12px 30px rgba(255,47,109,0.18); transition:transform .18s;
+  }
+  .btn:hover{transform:translateY(-4px)}
+
+  /* PAGE 3 buttons */
+  .choices{display:flex; gap:12px; margin-top:18px; align-items:center}
+  .btn-yes{background:linear-gradient(90deg,#ff7aa7,#ff2f6d); color:white; padding:12px 22px; border-radius:999px; font-weight:800; cursor:pointer; box-shadow:0 10px 28px rgba(255,47,109,0.16)}
+  .btn-no{
+  background:#cfcfcf;
+  color:#444;
+  padding:12px 22px;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:700;
+  position:relative;
+  user-select:none;
+  animation: shake 0.5s infinite ease-in-out;
+}
+
+  /* small text */
+  .muted{font-size:13px; color:var(--muted); margin-top:10px}
+
+  /* floating hearts canvas overlay */
+  #hearts{
+    pointer-events:none;
+    position:absolute; inset:0; z-index:20;
+  }
+
+  /* little sparkle when click yes */
+  .spark{
+    position:absolute; width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,0.9); box-shadow:0 6px 14px rgba(255,47,109,0.45);
+    transform:translate(-50%,-50%) scale(.2); animation:burst .8s forwards;
+  }
+  @keyframes burst{
+    to{ transform:translate(-50%,-50%) scale(1.6); opacity:0}
+  }
+
+  /* responsive */
+  @media (max-width:720px){
+    .right{order:2; width:100%}
+    .left{order:1; width:100%}
+    .avatar{width:160px; height:160px}
+    .card{padding:22px}
+  }
+/* Animasi goyang lucu */
+@keyframes shake {
+  0% { transform: translateX(0px); }
+  25% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+  75% { transform: translateX(-3px); }
+  100% { transform: translateX(0px); }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="loader-circle"></div>
+  <div class="loading-text">Sebentar ya... preparing love 💕</div>
+</div>
+
+<!-- HEARTS (canvas-like container for hearts) -->
+<canvas id="hearts"></canvas>
+
+<!-- APP -->
+<div class="app" aria-hidden="false">
+  <div class="card" role="application" aria-label="Kartu ajakan romantis">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">❤</div>
+        <div>
+          <h4>Untuk Kamu❤</h4>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="playBtn" class="icon-btn" title="Play/Pause musik">❤</button>
+        <button id="muteBtn" class="icon-btn" title="Mute/Unmute">❤</button>
+      </div>
+    </div>
+
+    <div class="page page1 active" id="page1">
+      <div class="hero">
+        <div class="left">
+          <h1>Halo, <span id="nameDisplay">Sayang</span>…</h1>
+          <p class="lead">Hari ini aku mau jujur.
+Aku suka sama kamu.
+
+Bukan karena lama kenal,
+tapi karena sikap dan cara kamu memperlakukan aku.
+Tanpa sadar, kamu bikin aku nyaman.
+
+Dari cara kamu ngobrol, bercanda, dan merespon,
+semuanya terasa lebih ringan.
+
+Dan dari semua itu aku sadar:
+rasa nyaman ini berubah jadi rasa suka.
+
+Ada sesuatu yang ingin aku tanya…</p>
+          <div style="margin-top:18px">
+            <button class="btn" onclick="toPage(2)">Lanjut ➜</button>
+          </div>
+        </div>
+
+        <div class="right">
+          <div class="avatar" id="avatarText">Kamu</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page page2" id="page2">
+      <div class="hero">
+        <div class="left">
+          <h1>Kamu siap?... 🥺</h1>
+          <p class="lead">Aku harap kamu jawabnya iya... karena kamu itu spesial banget buat aku.</p>
+          <div style="margin-top:12px">
+            <button class="btn" onclick="toPage(3)">Aku siap 💞</button>
+          </div>
+        </div>
+
+        <div class="right">
+          <div style="text-align:center">
+            <div style="font-size:48px; margin-bottom:8px">✨</div>
+            <div style="font-weight:700;color:var(--accent)">Jantungku berdetak kencang kalau mikirin kamu</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page page3" id="page3">
+      <div style="text-align:center">
+        <h1>Jadi… mau jadi pacarku? 💘</h1>
+        <div class="choices" style="justify-content:center">
+          <div class="btn-yes" id="yesBtn">Iyaa Mau! 💕</div>
+          <div class="btn-no" id="noBtn">Nggak 😭</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- AUDIO (musical loop) -->
+<audio id="bgAudio" loop preload="auto">
+  <!-- small royalty-free romantic loop base64 or hosted link -->
+  <!-- Using short data URI isn't practical here; instead using an embedded tiny melody via tone.js would be heavy.
+       We'll load a common short MP3 via URL — you can replace the src with your own file if needed. -->
+  <source src="https://feeldreams.github.io/maukahkamu/seandainya.mp3" type="audio/mpeg">
+  Browsermu tidak mendukung audio.
+</audio>
+
+<script>
+/* ============================
+   CONFIG (ganti nama di sini)
+   ============================ */
+let targetName = "Ayna"; // <<-- GANTI NAMA DI SINI kapanpun kamu mau
+let waNumber = "6283135145974";  // <<-- GANTI NOMOR WA tujuan (format internasional tanpa +)
+
+/* apply name to UI */
+document.getElementById('nameDisplay').innerText = targetName;
+document.getElementById('avatarText').innerText = targetName.split(" ")[0] || targetName;
+
+/* ============================
+   LOADING HANDLER (3 detik)
+   ============================ */
+const loading = document.getElementById('loading');
+setTimeout(()=> {
+  loading.style.transition = "opacity .6s";
+  loading.style.opacity = 0;
+  setTimeout(()=> loading.remove(), 650);
+}, 3000); // 3 detik
+
+/* ============================
+   SPA PAGE NAV
+   ============================ */
+function toPage(num){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+num).classList.add('active');
+  // small focus shift for accessibility
+  setTimeout(()=> document.getElementById('page'+num).scrollIntoView({behavior:'smooth', block:'center'}), 50);
+}
+
+/* ============================
+   AUDIO CONTROLS
+   ============================ */
+const audio = document.getElementById('bgAudio');
+const playBtn = document.getElementById('playBtn');
+const muteBtn = document.getElementById('muteBtn');
+let isPlaying = true;
+
+function updatePlayIcon(){
+  playBtn.textContent = isPlaying ? "⏸" : "▶";
+  muteBtn.textContent = audio.muted ? "🔇" : "🔊";
+}
+
+/* AUTOPLAY FIX UNTUK SEMUA BROWSER */
+audio.volume = 0;
+audio.muted = true;
+
+audio.play().then(() => {
+    // setelah berhasil play, fade-in volume
+    setTimeout(() => {
+        audio.muted = false;
+        let v = 0;
+        let fade = setInterval(() => {
+            v += 0.05;
+            audio.volume = v;
+            if (v >= 0.6) clearInterval(fade);
+        }, 120);
+    }, 600); // delay sedikit
+}).catch(() => {
+    // jika autoplay tetap ditolak, mainkan setelah user klik 1x di mana saja
+    document.addEventListener('click', () => {
+        audio.muted = false;
+        audio.volume = 0.6;
+        audio.play();
+    }, { once: true });
+});
+
+/* ============================
+   YES BUTTON: WA MESSAGE + spark
+   ============================ */
+const yesBtn = document.getElementById('yesBtn');
+yesBtn.addEventListener('click', ()=> {
+  // spark effect
+  const rect = yesBtn.getBoundingClientRect();
+  for(let i=0;i<8;i++){
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.style.left = (rect.left + rect.width/2 + (Math.random()*140-70)) + 'px';
+    s.style.top = (rect.top + (Math.random()*40-20)) + 'px';
+    document.body.appendChild(s);
+    setTimeout(()=> s.remove(), 900);
+  }
+
+  // open WA
+  const text = encodeURIComponent(`Aku mau jadi pacarmu 💖`);
+  const url = `https://wa.me/${waNumber}?text=${text}`;
+  // small delay so spark visible
+  setTimeout(()=> window.open(url, '_blank'), 650);
+});
+
+
+noBtn.addEventListener('mouseover', ()=>{
+  moveNo(); dodges++;
+  // after many dodges, show playful message
+  if(dodges === 6){
+    const lead2 = document.getElementById('lead2');
+    lead2.innerText = "Hahaha kok menggemaskan sih... Dicoba lagi ya ❤️";
+  }
+});
+noBtn.addEventListener('click', ()=> {
+  // if user manages to click, show a sad message
+  const lead2 = document.getElementById('lead2');
+  lead2.innerText = "Oke... tapi aku tetap sayang kok 💝";
+});
+
+/* reposition noBtn to normal inside card on resize */
+window.addEventListener('resize', ()=> {
+  noBtn.style.position = 'relative';
+  noBtn.style.left = '';
+  noBtn.style.top = '';
+});
+
+/* ============================
+   HEARTS ANIMATION (canvas)
+   ============================ */
+const canvas = document.getElementById('hearts');
+const ctx = canvas.getContext('2d');
+let DPR = window.devicePixelRatio || 1;
+function resizeCanvas(){
+  DPR = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * DPR;
+  canvas.height = window.innerHeight * DPR;
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  ctx.scale(DPR, DPR);
+}
+resizeCanvas();
+window.addEventListener('resize', ()=> {
+  resizeCanvas();
+});
+
+const hearts = [];
+function rand(min,max){ return Math.random()*(max-min)+min; }
+function createHeart(){
+  const size = rand(10,26);
+  hearts.push({
+    x: rand(0, window.innerWidth),
+    y: window.innerHeight + rand(10,200),
+    vy: rand(0.6,1.6),
+    vx: rand(-0.6,0.6),
+    size,
+    rot: rand(0,Math.PI*2),
+    vr: rand(-0.02,0.02),
+    alpha: rand(.6,1),
+    hue: rand(330,350)
+  });
+}
+for(let i=0;i<28;i++) createHeart();
+
+function drawHeart(x,y,s,rot,alpha,hue){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(rot);
+  ctx.scale(s/20,s/20);
+  ctx.globalAlpha = alpha;
+  // draw heart shape path
+  ctx.beginPath();
+  ctx.moveTo(0, -10);
+  ctx.bezierCurveTo( -12, -30, -42, -8, 0, 22 );
+  ctx.bezierCurveTo( 42, -8, 12, -30, 0, -10 );
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(-20,-20,20,20);
+  grad.addColorStop(0, `hsla(${hue},90%,65%,1)`);
+  grad.addColorStop(1, `hsla(${hue-12},90%,55%,0.85)`);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width/DPR, canvas.height/DPR);
+  for(let i=hearts.length-1;i>=0;i--){
+    const h = hearts[i];
+    h.y -= h.vy;
+    h.x += h.vx * (Math.sin(h.y*0.01));
+    h.rot += h.vr;
+    h.alpha *= 0.9996;
+    drawHeart(h.x, h.y, h.size, h.rot, h.alpha, h.hue);
+    if(h.y < -60 || h.alpha < 0.02) hearts.splice(i,1);
+  }
+  // spawn occasionally to keep flow
+  if(hearts.length < 36 && Math.random() < 0.6) createHeart();
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ============================
+   Tiny accessibility improvement:
+   allow keyboard navigation to pages via arrow keys
+   ============================ */
+window.addEventListener('keydown', (e)=>{
+  if(e.key === "ArrowRight"){
+    const active = document.querySelector('.page.active');
+    if(active && active.id === 'page1') toPage(2);
+    else if(active && active.id === 'page2') toPage(3);
+  } else if(e.key === "ArrowLeft"){
+    const active = document.querySelector('.page.active');
+    if(active && active.id === 'page3') toPage(2);
+    else if(active && active.id === 'page2') toPage(1);
+  }
+});
+
+/* Small helper: keep "noBtn" inside card on load */
+setTimeout(()=> {
+  noBtn.style.position = 'relative';
+}, 3500);
+
+</script>
+</body>
+</html>
